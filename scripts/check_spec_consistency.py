@@ -136,7 +136,7 @@ def check_readme_sections() -> None:
     rel_path = "README.md"
     text = read(rel_path)
 
-    expect_contains(rel_path, "version-v3.9.4.2-blue")
+    expect_contains(rel_path, "version-v3.9.4.2--qwen-blue")
     expect_contains(rel_path, "releases/tag/v3.9.4.2")
     expect_contains(rel_path, "### v3.9.4.2 (2026-05-19)")
     expect_contains(rel_path, "### v3.9.4.1 (2026-05-19)")
