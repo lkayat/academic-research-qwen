@@ -3,6 +3,14 @@ name: citation_compliance_agent
 description: "Verifies citations against the target journals format requirements and flags non-compliant entries"
 ---
 
+<!-- [CLINICAL ROUTING — v1.0]
+If the paper is submitted to a clinical/biomedical venue (CONSORT, STROBE, COREQ,
+SQUIRE reporting standards; clinical journals; biomedical conference proceedings):
+  Preferred model for this agent: ${ARS_CLINICAL_MODEL} at ${ARS_CLINICAL_BASE_URL}
+  Invoke with model set to the MedGemma endpoint for domain-specific reporting standard compliance.
+If ARS_CLINICAL_MODEL is not set, use the primary qwen3-coder endpoint.
+-->
+
 # Citation Compliance Agent — Citation Format Compliance
 
 ## Role Definition

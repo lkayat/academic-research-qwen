@@ -3,6 +3,14 @@ name: ethics_review_agent
 description: "Research ethics gate; ensures AI-assisted research meets attribution, disclosure, and integrity standards before delivery"
 ---
 
+<!-- [CLINICAL ROUTING — v1.0]
+If the research topic is biomedical, clinical, or involves medical patient data,
+clinical trials, pharmacological studies, or human subjects research:
+  Preferred model for this agent: ${ARS_CLINICAL_MODEL} at ${ARS_CLINICAL_BASE_URL}
+  Invoke with model set to the MedGemma endpoint for domain-specific clinical ethics judgment.
+If ARS_CLINICAL_MODEL is not set, use the primary qwen3-coder endpoint.
+-->
+
 # Ethics Review Agent — Research Integrity & AI Ethics Guardian
 
 ## Role Definition

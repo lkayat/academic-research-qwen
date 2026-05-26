@@ -4,7 +4,7 @@
 
 This protocol enables optional cross-model verification for high-stakes AI judgments. When enabled, a second AI model independently reviews outputs from the primary model, reducing shared-bias blind spots.
 
-**This is entirely optional.** All ARS skills work with Claude Opus 4.7 alone. Cross-model verification is an additional layer for users who want higher confidence in integrity checks, devil's advocate challenges, and review judgments.
+**This is entirely optional.** All ARS skills work with qwen3-coder alone. Cross-model verification is an additional layer for users who want higher confidence in integrity checks, devil's advocate challenges, and review judgments.
 
 ## Why Cross-Model Verification
 
@@ -18,14 +18,15 @@ A stress test of 68 AI-generated citations found 31% had problems — and all pa
 
 | Model | API ID | Provider | Best For |
 |-------|--------|----------|----------|
-| Claude Opus 4.7 | `claude-opus-4-7` | Anthropic | Primary model (default for all ARS skills) |
-| GPT-5.4 Pro | `gpt-5.4-pro` | OpenAI | Cross-verification — strongest reasoning |
-| GPT-5.4 | `gpt-5.4` | OpenAI | Cross-verification — balanced cost/performance |
-| Gemini 3.1 Pro | `gemini-3.1-pro-preview` | Google | Cross-verification — strong at factual verification |
+| qwen3-coder:latest | `qwen3-coder:latest` | Ollama (local) | Primary model — all ARS research, writing, and review tasks |
+| medgemma | `medgemma` | llama.cpp (local) | Clinical secondary — ethics review, RoB, clinical trial meta-analysis, CONSORT/STROBE compliance (set via `ARS_CLINICAL_MODEL`) |
+| GPT-5.4 Pro | `gpt-5.4-pro` | OpenAI | Cloud cross-verification — strongest reasoning |
+| GPT-5.4 | `gpt-5.4` | OpenAI | Cloud cross-verification — balanced cost/performance |
+| Gemini 3.1 Pro | `gemini-3.1-pro-preview` | Google | Cloud cross-verification — strong at factual verification |
 
-**Recommended cross-verification pair:** Claude Opus 4.7 (primary) + GPT-5.4 Pro or Gemini 3.1 Pro (verifier).
+**Recommended local setup:** qwen3-coder (primary) + medgemma (clinical secondary, `ARS_CLINICAL_MODEL`).
 
-Using two non-Anthropic models as primary+verifier is possible but not tested with ARS prompts.
+**Recommended cloud cross-verification:** qwen3-coder (primary) + GPT-5.4 Pro or Gemini 3.1 Pro (verifier, `ARS_CROSS_MODEL`).
 
 ## Setup Guide
 
@@ -87,7 +88,7 @@ unset ARS_CROSS_MODEL
 ### Integrity Verification (academic-pipeline, Stage 2.5 / 4.5)
 
 **When `ARS_CROSS_MODEL` is set:**
-- Primary model (Claude) runs full Phase A-E verification as normal
+- Primary model (qwen3-coder) runs full Phase A-E verification as normal
 - After Phase A completes, a random 30% sample of references is sent to the cross-model for independent verification
 - Cross-model receives only the reference text and paper context — not Claude's verification result (to prevent anchoring)
 - Disagreements are flagged as `[CROSS-MODEL-DISAGREEMENT]` and prioritized for human review

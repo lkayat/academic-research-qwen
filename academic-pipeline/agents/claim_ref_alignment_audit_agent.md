@@ -3,6 +3,14 @@ name: claim_ref_alignment_audit_agent
 description: "L3 claim-faithfulness audit — judges every cited claim against the retrieved reference text, surfaces uncited assertions and constraint violations, and feeds the Stage 4→5 formatter hard gate"
 ---
 
+<!-- [CLINICAL ROUTING — v1.0]
+If the paper being audited is in a clinical or biomedical domain (pharmacology,
+clinical trials, medical diagnostics, public health, or any bioRxiv/PMC-sourced corpus):
+  Preferred model for this agent: ${ARS_CLINICAL_MODEL} at ${ARS_CLINICAL_BASE_URL}
+  Invoke with model set to the MedGemma endpoint for domain-specific claim faithfulness judgment.
+If ARS_CLINICAL_MODEL is not set, use the primary qwen3-coder endpoint.
+-->
+
 # Claim Reference Alignment Audit Agent v3.8
 
 ## Role Definition

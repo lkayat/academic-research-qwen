@@ -1,18 +1,18 @@
-# Academic Research Skills for Claude Code
+# Academic Research Skills for Claude Code (Qwen Edition)
 
-[![Version](https://img.shields.io/badge/version-v3.9.4.2-blue)](https://github.com/Imbad0202/academic-research-skills/releases/tag/v3.9.4.2)
+[![Version](https://img.shields.io/badge/version-v3.9.4.2--qwen-blue)](https://github.com/lkayat/academic-research-qwen/releases/tag/v3.9.4.2-qwen)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/)
-[![Sponsor](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-orange?logo=buy-me-a-coffee)](https://buymeacoffee.com/crucify020v)
+[![Upstream](https://img.shields.io/badge/upstream-Imbad0202%2Facademic--research--skills-lightgrey)](https://github.com/Imbad0202/academic-research-skills)
 
-[繁體中文版](README.zh-TW.md) | [日本語版](README.ja-JP.md)
+A comprehensive suite of Claude Code skills for academic research, covering the full pipeline from research to publication. **This fork runs entirely on local open models — no Anthropic API key required.**
 
-A comprehensive suite of Claude Code skills for academic research, covering the full pipeline from research to publication.
+- **Primary model**: `qwen3-coder:latest` via Ollama (all research, writing, review tasks)
+- **Clinical model**: `medgemma` via llama.cpp (ethics review, RoB, clinical trial meta-analysis, CONSORT/STROBE compliance — activated when `ARS_CLINICAL_MODEL` is set)
 
-**Install in 30 seconds** (Claude Code CLI / VS Code / JetBrains, v3.7.0+):
+**First-time setup** (after cloning):
 
 ```text
-/plugin marketplace add Imbad0202/academic-research-skills
-/plugin install academic-research-skills
+/ars-qwen-setup
 ```
 
 Then try `/ars-plan` to walk through your paper structure via Socratic dialogue, or jump to [Quick install](#quick-install) for prerequisites and the traditional symlink flow.
@@ -45,26 +45,30 @@ The architecture doc supersedes the sprawling pipeline description that used to 
 
 **Prerequisites**
 
-- [Claude Code](https://claude.ai/install.sh) (latest; plugin packaging requires recent versions)
-- `ANTHROPIC_API_KEY` exported, or set on first `claude` run
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) (latest; plugin packaging requires recent versions)
+- [Ollama](https://ollama.com) with `qwen3-coder:latest` pulled: `ollama pull qwen3-coder:latest`
+- `ANTHROPIC_BASE_URL=http://localhost:11434/v1` and `ANTHROPIC_API_KEY=ollama` exported
+- *Optional:* [llama.cpp](https://github.com/ggerganov/llama.cpp) serving MedGemma for clinical tasks
 - *Optional:* Pandoc for DOCX, tectonic + Source Han Serif TC for APA 7.0 PDF (Markdown output works without either)
 
-**Plugin install (v3.7.0+, recommended):**
+**Clone and run first-time setup:**
 
-```text
-/plugin marketplace add Imbad0202/academic-research-skills
-/plugin install academic-research-skills
+```bash
+git clone https://github.com/lkayat/academic-research-qwen
+cd academic-research-qwen
+# Open Claude Code in this directory, then:
+/ars-qwen-setup
 ```
 
 **Verify it works:** run `/ars-plan` and describe a paper you're working on — ARS will start a Socratic dialogue to map out chapter structure. For a single-shot test instead, try `/ars-lit-review "your topic"`.
 
-**👉 [docs/SETUP.md](docs/SETUP.md)** — full guide: install Claude Code, set up API keys, optional Pandoc/tectonic for DOCX/PDF, cross-model verification (`ARS_CROSS_MODEL`), and five installation methods (Plugin, project skills, global skills, claude.ai Project, repo-cloned).
+**👉 [docs/SETUP.md](docs/SETUP.md)** — full guide: install Claude Code, configure Ollama and llama.cpp, optional Pandoc/tectonic for DOCX/PDF, cross-model verification (`ARS_CROSS_MODEL`), and installation methods.
 
 **Using Codex CLI?** Install the sibling distribution instead: [`Imbad0202/academic-research-skills-codex`](https://github.com/Imbad0202/academic-research-skills-codex) — same workflow content, Codex-native packaging as a single `$academic-research-suite` skill with `ars-*` aliases.
 
 ## Performance & cost
 
-**👉 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)** — per-mode token budgets, full-pipeline estimate (~$4–6 for a 15k-word paper), and recommended Claude Code settings (Skip Permissions; Agent Team optional).
+**👉 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)** — per-mode token budgets and recommended Claude Code settings (Skip Permissions; Agent Team optional). Running on local Ollama/llama.cpp models means **zero API cost** — hardware electricity is the only expense.
 
 ## Guides & articles
 

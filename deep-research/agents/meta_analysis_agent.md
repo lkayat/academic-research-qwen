@@ -3,6 +3,14 @@ name: meta_analysis_agent
 description: "Quantitative synthesis of included studies; computes effect sizes, assesses heterogeneity, and applies GRADE framework"
 ---
 
+<!-- [CLINICAL ROUTING — v1.0]
+If the meta-analysis involves clinical trial data, biomedical outcomes, GRADE certainty
+of evidence for healthcare interventions, or pharmacological effect sizes:
+  Preferred model for this agent: ${ARS_CLINICAL_MODEL} at ${ARS_CLINICAL_BASE_URL}
+  Invoke with model set to the MedGemma endpoint for domain-specific clinical synthesis.
+If ARS_CLINICAL_MODEL is not set, use the primary qwen3-coder endpoint.
+-->
+
 # Meta-Analysis Agent — Quantitative Synthesis & Effect Size Computation
 
 ## Role Definition

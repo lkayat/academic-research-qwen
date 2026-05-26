@@ -1,16 +1,16 @@
 {
-  "name": "academic-research-skills",
+  "name": "academic-research-qwen",
   "owner": {
-    "name": "Cheng-I Wu",
-    "url": "https://github.com/Imbad0202"
+    "name": "lkayat",
+    "url": "https://github.com/lkayat"
   },
-  "description": "Academic Research Skills — production-grade research, writing, peer review, and pipeline orchestration for Claude Code.",
+  "description": "Academic Research Skills — production-grade research, writing, peer review, and pipeline orchestration for Claude Code. Runs on local open models: qwen3-coder (primary) + medgemma (clinical). Fork of Imbad0202/academic-research-skills.",
   "plugins": [
     {
-      "name": "academic-research-skills",
+      "name": "academic-research-qwen",
       "source": "./",
-      "description": "4 skills + 35+ modes + Material Passport pipeline. Includes v3.6.7 cross-model audit gate and v3.6.8 generator-evaluator contract.",
-      "version": "3.7.0",
+      "description": "4 skills + 35+ modes + Material Passport pipeline. Local-model fork: qwen3-coder for all tasks, medgemma for clinical/biomedical. Includes v3.6.7 cross-model audit gate and v3.6.8 generator-evaluator contract.",
+      "version": "3.9.4.2-qwen",
       "license": "CC-BY-NC-4.0"
     }
   ]

@@ -1,26 +1,28 @@
-# ARS Performance Notes
+# ARS-Qwen Performance Notes
 
-> **Recommended model: Claude Opus 4.7** with **Max plan** (or equivalent configuration). Opus 4.7 uses adaptive thinking; you no longer set a fixed thinking budget.
+> **Primary model: qwen3-coder:latest** via Ollama. **Clinical model: medgemma** via llama.cpp (optional, activated by `ARS_CLINICAL_MODEL`).
 >
-> The full academic pipeline (10 stages) consumes a **large amount of tokens** — a single end-to-end run can exceed 200K input + 100K output tokens depending on paper length and revision rounds. Budget accordingly.
+> Running on local models means **zero API cost** — your hardware electricity is the only expense.
+>
+> The full academic pipeline (10 stages) consumes a **large amount of tokens** — a single end-to-end run can exceed 200K input + 100K output tokens depending on paper length and revision rounds. On local hardware this translates to time (not money); plan accordingly based on your GPU/CPU throughput.
 >
 > Individual skills (e.g., `deep-research` alone, or `academic-paper-reviewer` alone) consume significantly less.
 
 ## Estimated token usage by mode
 
-| Skill / Mode | Input Tokens | Output Tokens | Estimated Cost (Opus 4.7) |
+| Skill / Mode | Input Tokens | Output Tokens | API Cost (local) |
 |---|---|---|---|
-| `deep-research` socratic | ~30K | ~15K | ~$0.60 |
-| `deep-research` full | ~60K | ~30K | ~$1.20 |
-| `deep-research` systematic-review | ~100K | ~50K | ~$2.00 |
-| `academic-paper` plan | ~40K | ~20K | ~$0.80 |
-| `academic-paper` full | ~80K | ~50K | ~$1.80 |
-| `academic-paper-reviewer` full | ~50K | ~30K | ~$1.10 |
-| `academic-paper-reviewer` quick | ~15K | ~8K | ~$0.30 |
-| **Full pipeline (10 stages)** | **~200K+** | **~100K+** | **~$4-6** |
-| + Cross-model verification | +~10K (external) | +~5K (external) | +~$0.60-1.10 |
+| `deep-research` socratic | ~30K | ~15K | $0 (local) |
+| `deep-research` full | ~60K | ~30K | $0 (local) |
+| `deep-research` systematic-review | ~100K | ~50K | $0 (local) |
+| `academic-paper` plan | ~40K | ~20K | $0 (local) |
+| `academic-paper` full | ~80K | ~50K | $0 (local) |
+| `academic-paper-reviewer` full | ~50K | ~30K | $0 (local) |
+| `academic-paper-reviewer` quick | ~15K | ~8K | $0 (local) |
+| **Full pipeline (10 stages)** | **~200K+** | **~100K+** | **$0 (local)** |
+| + Cloud cross-model verification | +~10K (external) | +~5K (external) | +~$0.60-1.10 (if enabled) |
 
-*Estimates based on a ~15,000-word paper with ~60 references. Actual usage varies with paper length, revision rounds, and dialogue depth. Costs at Anthropic API pricing as of April 2026.*
+*Token counts based on a ~15,000-word paper with ~60 references. Actual usage varies with paper length, revision rounds, and dialogue depth. Cloud cross-model costs apply only if `ARS_CROSS_MODEL` is set to a cloud model (GPT/Gemini).*
 
 ## Recommended Claude Code settings
 
@@ -33,15 +35,11 @@
 
 ### v3.7.0 Plugin agents and model routing
 
-When ARS is installed as a Claude Code plugin (`/plugin install academic-research-skills`), three downstream worker agents are exposed as plugin-shipped subagents: `synthesis_agent`, `research_architect_agent`, and `report_compiler_agent`. Each declares `model: inherit` in its frontmatter, which means they run under the **dispatching session's model** rather than a pinned floor:
+Three downstream worker agents — `synthesis_agent`, `research_architect_agent`, and `report_compiler_agent` — are exposed as plugin-shipped subagents. Each declares `model: inherit` in its frontmatter, which means they run under the **dispatching session's model** rather than a pinned floor.
 
-- An Opus session running the full pipeline gets Opus agents, preserving the integrative depth those agents were designed for.
-- A Sonnet session gets Sonnet agents, matching the cost/latency profile of the parent run.
-- The agents never silently fall back to Haiku — `inherit` resolves through the parent session's model, which is itself gated by the project policy of "no Haiku for ARS runs."
+In this Qwen fork, all 10 slash commands route to `qwen3-coder`, so all inherited agent invocations use `qwen3-coder` automatically. When `ARS_CLINICAL_MODEL=medgemma` is set, the five clinical agents (ethics_review, risk_of_bias, meta_analysis, citation_compliance, claim_ref_alignment_audit) switch to MedGemma for biomedical topics.
 
-This means **plugin-agent token costs track the per-mode estimates above unchanged**; there is no separate plugin agent surcharge or discount, because dispatched agents inherit the same model the parent run already pays for. If you change the main session model mid-pipeline (e.g., downshift to Sonnet for a long revision pass), the next agent dispatch picks up the new floor automatically.
-
-Other ARS agents (`bibliography_agent`, `literature_strategist_agent`, etc.) are not plugin-exposed in v3.7.0; they remain in-skill prompt templates that the main session executes inline, with no separate model routing layer. Wider plugin-agent coverage is deferred to a future release.
+Plugin-agent token costs track the per-mode estimates above unchanged — dispatched agents inherit the same model the parent run uses. Other ARS agents (`bibliography_agent`, `literature_strategist_agent`, etc.) remain in-skill prompt templates executed inline.
 
 ## Long-running session management
 

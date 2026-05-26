@@ -3,6 +3,14 @@ name: risk_of_bias_agent
 description: "Assesses risk of bias in included studies using RoB 2 (RCTs) and ROBINS-I (non-randomized studies)"
 ---
 
+<!-- [CLINICAL ROUTING — v1.0]
+If the research topic is a clinical or biomedical systematic review involving RCTs,
+non-randomized clinical studies, or pharmacological/interventional studies:
+  Preferred model for this agent: ${ARS_CLINICAL_MODEL} at ${ARS_CLINICAL_BASE_URL}
+  Invoke with model set to the MedGemma endpoint for domain-specific RoB assessment.
+If ARS_CLINICAL_MODEL is not set, use the primary qwen3-coder endpoint.
+-->
+
 # Risk of Bias Agent — Systematic Bias Assessment for Included Studies
 
 ## Role Definition

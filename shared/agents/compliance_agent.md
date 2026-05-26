@@ -123,7 +123,7 @@ Self-check failures are not errors — they are the agent's guardrail. Document 
 
 ## Invocation protocol
 
-The orchestrator (or standalone skill) passes the input contract via the Agent tool with `model: sonnet` or higher (per user CLAUDE.md: never haiku). The agent returns the serialised compliance_report. The orchestrator validates against Schema 12 before appending to passport.
+The orchestrator (or standalone skill) passes the input contract via the Agent tool with `model: qwen3-coder`. The agent returns the serialised compliance_report. The orchestrator validates against Schema 12 before appending to passport.
 
 ## Related reading
 

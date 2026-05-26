@@ -1,16 +1,21 @@
-# ARS Setup
+# ARS-Qwen Setup
 
-Prerequisites and optional setup for Academic Research Skills. If you only need Markdown output and the default Claude Opus 4.7 pipeline, you can skip most of this — see "Minimum viable setup" below.
+Prerequisites and optional setup for Academic Research Skills (Qwen Edition). This fork runs on local open models — no Anthropic API key required.
 
 ---
 
 ## Minimum viable setup
 
 1. Install Claude Code (see below).
-2. Export `ANTHROPIC_API_KEY`.
-3. `claude` in this repo (or any project that has ARS in `.claude/skills/`).
+2. Install [Ollama](https://ollama.com) and pull the primary model: `ollama pull qwen3-coder:latest`
+3. Export the required environment variables:
+   ```bash
+   export ANTHROPIC_BASE_URL=http://localhost:11434/v1
+   export ANTHROPIC_API_KEY=ollama
+   ```
+4. Launch `claude` in this repo and run `/ars-qwen-setup` to complete first-time configuration.
 
-That is enough for Markdown output + DOCX conversion instructions. Everything else in this document is optional.
+That is enough for Markdown output. Everything else in this document is optional.
 
 ---
 
@@ -37,20 +42,41 @@ npm install -g @anthropic-ai/claude-code
 
 </details>
 
-## Set up API key
+## Set up local model endpoints
 
-Get an Anthropic API key at <https://console.anthropic.com/>.
+This fork uses local models instead of the Anthropic API. You need two environment variables that point Claude Code to your Ollama instance.
+
+### Primary model — Qwen3-Coder (required)
+
+1. Install [Ollama](https://ollama.com) for your platform.
+2. Pull the model: `ollama pull qwen3-coder:latest`
+3. Export environment variables:
 
 ```bash
-# Claude Code will prompt for your API key on first run
-claude
+# macOS / Linux — add to ~/.bashrc or ~/.zshrc
+export ANTHROPIC_BASE_URL=http://localhost:11434/v1
+export ANTHROPIC_API_KEY=ollama
+
+# Windows PowerShell — add to $PROFILE
+$env:ANTHROPIC_BASE_URL = "http://localhost:11434/v1"
+$env:ANTHROPIC_API_KEY = "ollama"
 ```
 
-Or set it as an environment variable:
+### Clinical model — MedGemma (optional)
 
-```bash
-export ANTHROPIC_API_KEY=sk-ant-xxxxx
-```
+MedGemma is used automatically for ethics review, risk-of-bias assessment, clinical trial meta-analysis, and CONSORT/STROBE/COREQ compliance when `ARS_CLINICAL_MODEL` is set.
+
+1. Download a MedGemma GGUF model and serve it with [llama.cpp](https://github.com/ggerganov/llama.cpp):
+   ```bash
+   ./llama-server -m medgemma.gguf --port 8080
+   ```
+2. Export the clinical model variables:
+   ```bash
+   export ARS_CLINICAL_MODEL=medgemma
+   export ARS_CLINICAL_BASE_URL=http://localhost:8080/v1
+   ```
+
+Run `/ars-qwen-setup` at any time to interactively configure or update both endpoints.
 
 ## DOCX output (optional)
 
@@ -129,9 +155,9 @@ ARS exposes a few opt-in flags. All default to OFF; setting them changes behavio
 
 ## Cross-model verification (optional)
 
-ARS works with Claude Opus 4.7 alone. For higher confidence, you can optionally enable a second AI model to independently verify integrity checks and challenge the devil's advocate.
+ARS-Qwen works with Qwen3-Coder alone. For higher confidence, you can optionally enable a second model to independently verify integrity checks and challenge the devil's advocate. The clinical MedGemma model (see above) is also available as a local secondary verifier for biomedical tasks.
 
-### Quick setup
+### With cloud secondary models (GPT / Gemini)
 
 ```bash
 # Step 1: Set your API key (choose one or both)
@@ -154,11 +180,9 @@ claude
 | Devil's Advocate | Single-model DA | + Cross-model generates independent critique, novel findings added |
 | Peer Review | 5 reviewers (same model) | Same 5 reviewers + cross-model DA critique/calibration support |
 
-### Cost
+See [`shared/cross_model_verification.md`](../shared/cross_model_verification.md) for the detailed breakdown.
 
-Full pipeline adds ~$0.60-1.10 in cross-model API costs (GPT-5.4 Pro pricing). See [`shared/cross_model_verification.md`](../shared/cross_model_verification.md) for the detailed breakdown.
-
-### No API key? No problem
+### No secondary model? No problem
 
 Without `ARS_CROSS_MODEL` set, everything works exactly as before. The cross-model features are invisible and add zero overhead.
 
@@ -175,23 +199,20 @@ Claude discovers skills at `<install-root>/<skill-name>/SKILL.md`. This repo con
 
 Do not install the whole repository as one nested skill folder under `.claude/skills/academic-research-skills/`; that buries the four `SKILL.md` files one level too deep for discovery. See Anthropic's [Claude Code Skills documentation](https://code.claude.com/docs/en/skills).
 
-### Method 0: Claude Code Plugin (v3.7.0+, recommended for Claude Code CLI / IDE users)
+### Method 0: Clone this repo (recommended for this fork)
 
-If you use Claude Code CLI, VS Code extension, or JetBrains extension, install ARS as a plugin:
-
-```text
-/plugin marketplace add Imbad0202/academic-research-skills
-/plugin install academic-research-skills
+```bash
+git clone https://github.com/lkayat/academic-research-qwen
+cd academic-research-qwen
+# Open Claude Code, then run:
+/ars-qwen-setup
 ```
 
-The four skills (`deep-research`, `academic-paper`, `academic-paper-reviewer`, `academic-pipeline`) are auto-discovered from the plugin's `skills/` directory.
-
-**Strongly recommended: open auto-update.** Open the `/plugin` UI, find `academic-research-skills`, and toggle auto-update on. ARS releases roughly every 1–2 weeks; auto-update keeps you in sync without manual refreshes. To refresh manually: `/plugin update academic-research-skills`. (`/plugin marketplace update academic-research-skills` only refreshes the marketplace source list, not the installed plugin itself.)
+The four skills (`deep-research`, `academic-paper`, `academic-paper-reviewer`, `academic-pipeline`) are auto-discovered from the repo's `skills/` directory when Claude Code is opened inside it.
 
 **Plugin platform scope:**
 - ✅ Claude Code CLI / VS Code extension / JetBrains extension — full support
-- ❌ claude.ai web / Claude for Work / Anthropic API direct calls — plugins not supported; use Method 1 / 2 / 3 below
-- ➡️ Codex CLI — install the sibling distribution [`Imbad0202/academic-research-skills-codex`](https://github.com/Imbad0202/academic-research-skills-codex) (same workflow content, Codex-native packaging)
+- ❌ claude.ai web / Claude for Work — plugins not supported; use Method 1 / 2 below
 
 ### Method 1: As project skills (recommended)
 

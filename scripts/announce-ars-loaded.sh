@@ -54,31 +54,48 @@ fi
 # ---------------------------------------------------------------------------
 case "${SOURCE}" in
   compact|resume)
-    ANNOUNCE="ARS v3.7.0 plugin still loaded after ${SOURCE}. Slash commands: /ars-full /ars-plan /ars-outline /ars-revision /ars-revision-coach /ars-abstract /ars-lit-review /ars-format-convert /ars-citation-check /ars-disclosure. Plugin agents: synthesis_agent, research_architect_agent, report_compiler_agent."
+    ANNOUNCE="ARS v3.7.0 (Qwen Edition) plugin still loaded after ${SOURCE}. Slash commands: /ars-full /ars-plan /ars-outline /ars-revision /ars-revision-coach /ars-abstract /ars-lit-review /ars-format-convert /ars-citation-check /ars-disclosure /ars-qwen-setup. Plugin agents: synthesis_agent, research_architect_agent, report_compiler_agent."
     ;;
   startup|clear|*)
-    ANNOUNCE="ARS v3.7.0 (academic-research-skills) plugin loaded.
+    # Check whether the user has run /ars-qwen-setup yet
+    CONFIG_WARNING=""
+    CONFIG_PATH="${HOME}/.ars-qwen-config.json"
+    if [[ ! -f "${CONFIG_PATH}" ]]; then
+      CONFIG_WARNING="
+  ⚠  First run detected — local model endpoints not yet configured.
+     Run /ars-qwen-setup to set up Qwen3-Coder and (optionally) MedGemma."
+    fi
 
-Slash commands (10) — model routing pinned in frontmatter:
-  /ars-full              opus    Full pipeline (research → write → review → revise → finalize)
-  /ars-revision-coach    opus    Parse reviewer comments → Revision Roadmap + Response Letter skeleton
-  /ars-plan              sonnet  Socratic chapter-by-chapter planning
-  /ars-outline           sonnet  Detailed outline + evidence map (no full draft)
-  /ars-revision          sonnet  Revised draft + R&R responses
-  /ars-abstract          sonnet  Bilingual abstract + keywords
-  /ars-lit-review        sonnet  Annotated bibliography in paper format
-  /ars-format-convert    sonnet  Convert paper between LaTeX / DOCX / PDF / Markdown
-  /ars-citation-check    sonnet  Citation error report
-  /ars-disclosure        sonnet  Venue-specific AI-usage disclosure statement
+    # Detect clinical model env var
+    CLINICAL_LINE=""
+    if [[ -n "${ARS_CLINICAL_MODEL:-}" ]]; then
+      CLINICAL_LINE="
+Clinical agents     ${ARS_CLINICAL_MODEL}   ethics_review, risk_of_bias, meta_analysis, CONSORT/STROBE, claim_audit"
+    fi
+
+    ANNOUNCE="ARS v3.7.0 (academic-research-qwen — Qwen Edition) plugin loaded.${CONFIG_WARNING}
+
+Slash commands (11) — model: qwen3-coder for all:
+  /ars-full              qwen3-coder  Full pipeline (research → write → review → revise → finalize)
+  /ars-revision-coach    qwen3-coder  Parse reviewer comments → Revision Roadmap + Response Letter skeleton
+  /ars-plan              qwen3-coder  Socratic chapter-by-chapter planning
+  /ars-outline           qwen3-coder  Detailed outline + evidence map (no full draft)
+  /ars-revision          qwen3-coder  Revised draft + R&R responses
+  /ars-abstract          qwen3-coder  Bilingual abstract + keywords
+  /ars-lit-review        qwen3-coder  Annotated bibliography in paper format
+  /ars-format-convert    qwen3-coder  Convert paper between LaTeX / DOCX / PDF / Markdown
+  /ars-citation-check    qwen3-coder  Citation error report
+  /ars-disclosure        qwen3-coder  Venue-specific AI-usage disclosure statement
+  /ars-qwen-setup        qwen3-coder  Configure local model endpoints (first-run setup)
 
 Plugin agents (3, v3.6.7-hardened, model: inherit) — dispatched by ARS pipeline:
   synthesis_agent             Cross-source integration, contradiction resolution, gap analysis
   research_architect_agent    Methodology blueprint (paradigm, method, data strategy)
-  report_compiler_agent       APA 7.0 report drafting (Phase 4 + Phase 6)
+  report_compiler_agent       APA 7.0 report drafting (Phase 4 + Phase 6)${CLINICAL_LINE}
 
 Other ARS agents (bibliography_agent, literature_strategist_agent, field_analyst_agent, etc.) remain in-skill prompt templates loaded via SKILL.md, not plugin agents.
 
-Token budget reference: docs/PERFORMANCE.md (a single full pipeline run ≈ \$4–6 on Opus 4.7)."
+Token budget reference: docs/PERFORMANCE.md (local Ollama/llama.cpp — zero API cost)."
     ;;
 esac
 
